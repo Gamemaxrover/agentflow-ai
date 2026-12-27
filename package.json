@@ -2,10 +2,14 @@
   "name": "agentflow-ai",
   "version": "2.0.0",
   "private": true,
+  "main": "index.js",
   "description": "AgentFlow AI real estate marketing website",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "build": "mkdir -p public && cp index.html styles.css script.js public/",
+    "start": "node local-server.js",
+    "dev": "node local-server.js",
+    "vercel:dev": "vercel dev",
+    "vercel:deploy": "vercel --prod"
   },
   "engines": {
     "node": ">=18"
@@ -14,6 +18,10 @@
     "@neon/config": "^1.20.0",
     "@neon/env": "^2.2.1",
     "@neondatabase/serverless": "^1.2.2",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "vercel": "^69.10.0"
   }
 }
