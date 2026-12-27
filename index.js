@@ -108,8 +108,12 @@ app.post('/api/inquiries', async (request, response) => {
       consent: input.consent === true
     };
 
-    if (!inquiry.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inquiry.email) || !inquiry.country || !inquiry.package || !inquiry.message || !inquiry.consent) {
-      return response.status(400).json({ error: 'Please complete the required fields and consent to contact.' });
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inquiry.email);
+    const validPhone = /^[+()0-9\s.-]{6,30}$/.test(inquiry.phone);
+    const validPackage = ['Agent Starter', 'Listing Growth', 'Market Authority', 'Custom project'].some((name) => inquiry.package.startsWith(name));
+
+    if (!inquiry.name || !validEmail || !validPhone || !inquiry.country || !validPackage || !inquiry.message || !inquiry.consent) {
+      return response.status(400).json({ error: 'Please provide valid name, email, phone, country, package, project details, and consent.' });
     }
 
     await initializeDatabase();

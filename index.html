@@ -135,7 +135,7 @@
             <div class="field"><label for="email">Email address <span>*</span></label><input id="email" name="email" type="email" autocomplete="email" required></div>
           </div>
           <div class="form-row">
-            <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="Optional"></div>
+            <div class="field"><label for="phone">Phone number <span>*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="Include country code"></div>
             <div class="field"><label for="city">City / region</label><input id="city" name="city" autocomplete="address-level2" placeholder="Your city and region"></div>
           </div>
           <div class="form-row">
@@ -145,7 +145,8 @@
           <div class="field"><label for="brokerage">Brokerage or business</label><input id="brokerage" name="brokerage" autocomplete="organization"></div>
           <div class="field"><label for="package">Package of interest <span>*</span></label><select id="package" name="package" required><option value="">Choose a package</option><option>Agent Starter - $400 USD</option><option>Listing Growth - $800 USD</option><option>Market Authority - $1,200 USD</option><option>Custom project</option></select></div>
           <div class="field"><label for="message">Project details <span>*</span></label><textarea id="message" name="message" rows="5" required placeholder="What would you like to launch or improve?"></textarea></div>
-          <label class="consent"><input type="checkbox" name="consent" required><span>I consent to being contacted about this inquiry and understand my details may be stored for follow-up.</span></label>
+          <label class="consent"><input id="consent" type="checkbox" name="consent" required><span><strong>I confirm that I consent to AgentFlow AI collecting and storing my submitted details for this inquiry and follow-up.</strong> <span aria-hidden="true">*</span></span></label>
+          <p class="privacy-note">Required fields are marked with *. Submitted information will be used only to respond to this inquiry and manage the proposed project.</p>
           <button class="button button-primary submit-button" type="submit">Send project inquiry</button>
           <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
         </form>

@@ -107,6 +107,9 @@ form.addEventListener('submit', async (event) => {
   status.textContent = '';
 
   const payload = Object.fromEntries(new FormData(form).entries());
+  for (const key of ['name', 'email', 'phone', 'city', 'country', 'brokerage', 'package', 'message']) {
+    if (typeof payload[key] === 'string') payload[key] = payload[key].trim();
+  }
   payload.consent = form.elements.consent.checked;
   payload.currency = currencySelect.value;
   payload.language = languageSelect.value;
