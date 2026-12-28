@@ -81,6 +81,95 @@ async function sendToTelegram(inquiry) {
   }
 }
 
+async function sendInquiryEmail(inquiry) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const recipient = process.env.AGENT_NOTIFICATION_EMAIL;
+  const sender = process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !recipient || !sender) return { configured: false };
+
+  try {
+    const emailResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: sender,
+        to: [recipient],
+        reply_to: inquiry.email,
+        subject: `New inquiry from ${inquiry.name}`,
+        text: [
+          'New client inquiry received',
+          '',
+          `Name: ${inquiry.name}`,
+          `Email: ${inquiry.email}`,
+          `Phone: ${inquiry.phone}`,
+          `Location: ${inquiry.city || 'Not provided'}, ${inquiry.country}`,
+          `Package: ${inquiry.package}`,
+          `Setup estimate: ${inquiry.setupPriceUsd} USD`,
+          `Monthly maintenance: ${inquiry.maintenancePriceUsd} USD/month`,
+          `Preferred language: ${inquiry.preferredLanguage || inquiry.language}`,
+          '',
+          'Message:',
+          inquiry.message,
+          '',
+          `Consent to data collection: ${inquiry.consent}`,
+          `Submitted: ${inquiry.createdAt}`,
+          `Inquiry ID: ${inquiry.id}`
+        ].join('\n')
+      })
+    });
+    if (!emailResponse.ok) {
+      return { configured: true, delivered: false, status: emailResponse.status };
+    }
+    return { configured: true, delivered: true };
+  } catch (error) {
+    return { configured: true, delivered: false, error: error.message };
+  }
+}
+
+async function sendCustomerAcknowledgement(inquiry) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const recipient = process.env.AGENT_NOTIFICATION_EMAIL;
+  const sender = process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !recipient || !sender) return { configured: false };
+
+  try {
+    const emailResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: sender,
+        to: [inquiry.email],
+        reply_to: recipient,
+        subject: `Thanks for reaching out, ${inquiry.name}`,
+        text: [
+          `Hi ${inquiry.name},`,
+          '',
+          `Thanks for getting in touch with us about ${inquiry.package}. We're glad you reached out.`,
+          '',
+          'Would you like us to prepare a free sample so you can see how our services could support your real estate marketing?',
+          '',
+          'Just reply to this email and let us know. Our team will follow up with you personally.',
+          '',
+          'Best,',
+          'AgentFlow AI'
+        ].join('\n')
+      })
+    });
+    if (!emailResponse.ok) {
+      return { configured: true, delivered: false, status: emailResponse.status };
+    }
+    return { configured: true, delivered: true };
+  } catch (error) {
+    return { configured: true, delivered: false, error: error.message };
+  }
+}
+
 app.post('/api/inquiries', async (request, response) => {
   if (!sql) return response.status(503).json({ error: 'Online database is not configured.' });
 
@@ -131,8 +220,12 @@ app.post('/api/inquiries', async (request, response) => {
       )
     `;
 
-    const telegram = await sendToTelegram(inquiry);
-    return response.status(201).json({ ok: true, id: inquiry.id, telegram, database: 'neon' });
+    const [telegram, emailNotification, customerAcknowledgement] = await Promise.all([
+      sendToTelegram(inquiry),
+      sendInquiryEmail(inquiry),
+      sendCustomerAcknowledgement(inquiry)
+    ]);
+    return response.status(201).json({ ok: true, id: inquiry.id, telegram, emailNotification, customerAcknowledgement, database: 'neon' });
   } catch (error) {
     console.error(error);
     return response.status(500).json({ error: 'Unable to save inquiry. Please try again later.' });

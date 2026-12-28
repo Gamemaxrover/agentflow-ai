@@ -63,6 +63,19 @@ http://localhost:3000/api/inquiries/export.csv?key=your-long-random-key
 
 Keep the key and `data/` directory private.
 
+## Direct inquiry email
+
+New inquiries are saved to Neon, then emailed directly to the AgentFlow client's inbox. The notification sets the customer's email as `Reply-To`, so the agent can reply from their normal email app. The customer also receives an automatic acknowledgment thanking them, confirming the package they asked about, and asking whether they would like a free sample. The customer's acknowledgment email sets the agent inbox as `Reply-To`, so their reply arrives directly to the agent. No Make scenario is needed.
+
+Configure these values in Vercel's Production environment settings (or `.env` for local development):
+
+- `RESEND_API_KEY`: API key from Resend.
+- `RESEND_FROM_EMAIL`: sender address on a domain verified with Resend.
+- `AGENT_NOTIFICATION_EMAIL`: the AgentFlow client's address that should receive leads.
+
+For each agent deployment, set `AGENT_NOTIFICATION_EMAIL` to that agent's own inbox. The automatic message is a fixed acknowledgment, not a generated AI response. It only responds to the submitted inquiry; retain the site's explicit consent checkbox.
+
+
 ## Deploy with Vercel
 
 Install the Vercel CLI and deploy:
