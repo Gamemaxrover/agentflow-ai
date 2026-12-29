@@ -9,6 +9,7 @@ const projectsHandler = require('./api/projects');
 const projectUploadHandler = require('./api/project-upload');
 const projectFileHandler = require('./api/project-file');
 const projectDownloadHandler = require('./api/project-download');
+const projectNotificationsHandler = require('./api/project-notifications');
 
 const app = express();
 const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
@@ -21,6 +22,7 @@ app.all('/api/projects', (request, response) => projectsHandler(request, respons
 app.all('/api/project-upload', (request, response) => projectUploadHandler(request, response));
 app.all('/api/project-file', (request, response) => projectFileHandler(request, response));
 app.all('/api/project-download', (request, response) => projectDownloadHandler(request, response));
+app.all('/api/project-notifications', (request, response) => projectNotificationsHandler(request, response));
 
 function clean(value, limit) {
   return String(value || '').trim().replace(/[\r\n]+/g, ' ').slice(0, limit);

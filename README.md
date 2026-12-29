@@ -89,11 +89,13 @@ npx vercel
 npx vercel --prod
 ```
 
-In Vercel Project Settings, add `DATABASE_URL`, `ADMIN_KEY`, `BLOB_READ_WRITE_TOKEN`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `GMAIL_FROM_EMAIL`, `AGENT_NOTIFICATION_EMAIL`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID` as environment variables for the environments you use.
+In Vercel Project Settings, add `DATABASE_URL`, `ADMIN_KEY`, `BLOB_READ_WRITE_TOKEN`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `GMAIL_FROM_EMAIL`, `AGENT_NOTIFICATION_EMAIL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and a high-entropy `CRON_SECRET` as environment variables for the environments you use.
 
 The build copies the homepage, `demos/`, `start-project/`, and `admin/` into `public/`. The private client intake is at `/start-project/?token=...`; the protected operations dashboard is `/admin/projects.html`. Create a **private** Vercel Blob store for project uploads. Inquiries use `/api/inquiries`, and CSV export uses:
 
 Each project card in the admin dashboard has **Download project bundle**. It creates a private ZIP containing the project brief, production checklist, and uploaded files. The endpoint requires the same `ADMIN_KEY` authentication as the dashboard.
+
+Project submissions queue Telegram and email notifications in Neon as part of the project transaction. Vercel runs `/api/project-notifications` every five minutes; failed deliveries retry with exponential backoff up to five attempts. Set `CRON_SECRET` so the worker accepts Vercel's scheduled requests. The project submission succeeds independently of notification delivery.
 
 Client intake authentication uses a high-entropy, one-time bearer link. Neon stores only its token hash; each link expires and cannot be reused after a successful submission. Send the link privately to its intended client.
 

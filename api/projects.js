@@ -1,6 +1,6 @@
 const crypto=require('crypto');
 const {head}=require('@vercel/blob');
-const {sql,STATUSES,clean,isAdmin,json,ensureTables,findLink,tasksFor,notify,hashToken}=require('./_projects');
+const {sql,STATUSES,clean,isAdmin,json,ensureTables,findLink,tasksFor,hashToken}=require('./_projects');
 module.exports=async(req,res)=>{
  if(!sql)return json(res,503,{error:'DATABASE_URL is not configured.'});
  try{
@@ -40,6 +40,9 @@ module.exports=async(req,res)=>{
    files.push({id:crypto.randomUUID(),pathname:metadata.pathname,originalName:clean(upload.originalName,220)||'uploaded-file',contentType:metadata.contentType,sizeBytes:metadata.size});
   }
    const tasks=tasksFor(link.package_name).map((title,index)=>({id:crypto.randomUUID(),title,position:index+1}));
+  const notificationChannels=[];
+  if(process.env.TELEGRAM_BOT_TOKEN&&process.env.TELEGRAM_CHAT_ID)notificationChannels.push('telegram');
+  if(process.env.GMAIL_USER&&process.env.GMAIL_APP_PASSWORD)notificationChannels.push('agent-email','client-email');
    const results=await sql.transaction(tx=>[
     tx`WITH claimed_link AS (
      UPDATE project_intake_links SET submitted_at=NOW()
@@ -52,10 +55,12 @@ module.exports=async(req,res)=>{
     ...tasks.map(task=>tx`INSERT INTO project_tasks(id,project_id,title,position)
      SELECT ${task.id},${id},${task.title},${task.position} WHERE EXISTS(SELECT 1 FROM projects WHERE id=${id})`),
     ...files.map(file=>tx`INSERT INTO project_files(id,intake_link_id,project_id,pathname,original_name,content_type,size_bytes)
-     SELECT ${file.id},${link.id},${id},${file.pathname},${file.originalName},${file.contentType},${file.sizeBytes} WHERE EXISTS(SELECT 1 FROM projects WHERE id=${id})`)
+     SELECT ${file.id},${link.id},${id},${file.pathname},${file.originalName},${file.contentType},${file.sizeBytes} WHERE EXISTS(SELECT 1 FROM projects WHERE id=${id})`),
+    ...notificationChannels.map(channel=>tx`INSERT INTO project_notification_outbox(id,project_id,channel)
+     SELECT ${crypto.randomUUID()},${id},${channel} WHERE EXISTS(SELECT 1 FROM projects WHERE id=${id})`)
    ]);
    if(!results[0].length)return json(res,410,{error:'This link is invalid, expired or already submitted.'});
-   const notifications=await notify(project);return json(res,201,{ok:true,projectId:id,status:'Submitted',notifications});
+   return json(res,201,{ok:true,projectId:id,status:'Submitted',notifications:{queued:notificationChannels.length}});
   }
   if(req.method==='PATCH'){
    if(!isAdmin(req))return json(res,401,{error:'Admin authentication required.'});
