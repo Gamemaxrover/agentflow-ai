@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Northline. Connected to the city, made for your pace. | AgentFlow AI Demo</title>
     <link rel="stylesheet" href="/demos/demo.css">
+    <link rel="stylesheet" href="/demos/package.css">
 </head>
 
 <body>
@@ -44,9 +45,9 @@
             <p class="eyebrow">Urban apartment enquiry</p>
             <h2>Request more information</h2>
             <p class="formfoot">This sample form sends a tagged demo inquiry to AgentFlow AI.</p>
-            <form data-demo-form data-kind="Northline. Connected to the city, made for your pace."><label>Full
+            <form data-demo-form data-package="Listing Growth" data-kind="Northline. Connected to the city, made for your pace."><label>Full
                     name<input name="name" required></label><label>Email<input name="email" type="email"
-                        required></label><label>Viewing time<select name="viewing">
+                        required></label><label>Phone<input name="phone" type="tel" placeholder="Include country code" required></label><label>Country<input name="country" autocomplete="country-name" required></label><label>Viewing time<select name="viewing">
                         <option>Weekday morning</option>
                         <option>Weekday afternoon</option>
                         <option>Weekend</option>
@@ -59,6 +60,25 @@
             <p class="formfoot">No actual appointment is booked.</p>
         </aside>
     </main>
+    <section class="package-showcase wrap">
+        <p class="eyebrow">Listing Growth · $800 setup · $250/month maintenance</p>
+        <h2>Repeatable campaigns, plus a clear follow-up pipeline.</h2>
+        <div class="deliverable-grid">
+            <article><span class="deliverable-count">INCLUDED</span><h3>Starter foundations</h3><p>One responsive landing page, one inquiry form, five base descriptions, and three follow-up templates are included in Growth.</p></article>
+            <article><span class="deliverable-count">05</span><h3>Listing campaign kits</h3><p>Five listing-ready sets, each pairing a landing page concept with channel-specific copy and a clear inquiry action.</p></article>
+            <article><span class="deliverable-count">15</span><h3>Social post drafts</h3><p>Three coordinated post drafts per campaign, ready for agent review and scheduling.</p></article>
+            <article><span class="deliverable-count">10</span><h3>Property descriptions</h3><p>Portal and short-form descriptions for five listings, with two length options per property.</p></article>
+        </div>
+        <div class="sample-copy"><p class="eyebrow">Lead tracker preview · fictional records</p>
+            <div class="tracker-table"><div class="tracker-row tracker-head"><span>Inquiry</span><span>Interest</span><span>Status</span><span>Next action</span></div>
+                <div class="tracker-row"><span>Alex Morgan</span><span>Weekend viewing</span><span>New</span><span>Reply with available times</span></div>
+                <div class="tracker-row"><span>Jordan Lee</span><span>Floor plan</span><span>Contacted</span><span>Send approved details</span></div>
+                <div class="tracker-row"><span>Sam Rivera</span><span>Second visit</span><span>Viewing set</span><span>Confirm appointment</span></div>
+            </div>
+            <small>Sample workflow: capture → contact → viewing → follow-up. Names and inquiries are fictional.</small>
+        </div>
+        <a class="btn dark" href="/#contact">Ask about Listing Growth</a>
+    </section>
     <footer class="footer">
         <div class="wrap"><a href="/demos/">All demos</a> · <a href="/#contact">Contact</a></div>
     </footer>

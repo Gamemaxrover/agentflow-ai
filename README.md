@@ -7,6 +7,7 @@ A professional international real estate marketing website with selectable langu
 - `index.html` - Page structure and content
 - `styles.css` - Visual system and responsive layout
 - `script.js` - Package selection and inquiry submission
+- `demos/` - Live package demonstrations for Starter, Growth, and Authority
 - `server.js` - Local static server and Vercel-compatible HTTP entry point
 - `data/` - Reserved local project data directory; inquiries are stored online in Neon
 
@@ -89,7 +90,7 @@ npx vercel --prod
 
 In Vercel Project Settings, add `DATABASE_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and `ADMIN_KEY` as environment variables for Production, Preview, and Development.
 
-The static page is served from `index.html`. Inquiries use `/api/inquiries`, and CSV export uses:
+The build copies the homepage and `demos/` into `public/`; the live samples are at `/demos/`. Inquiries use `/api/inquiries`, and CSV export uses:
 
 ```text
 https://YOUR-DOMAIN/api/inquiries/export.csv?key=YOUR_ADMIN_KEY

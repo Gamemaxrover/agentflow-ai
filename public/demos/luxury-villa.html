@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Casa Azure. A quieter kind of extraordinary. | AgentFlow AI Demo</title>
     <link rel="stylesheet" href="/demos/demo.css">
+    <link rel="stylesheet" href="/demos/package.css">
 </head>
 
 <body>
@@ -44,9 +45,9 @@
             <p class="eyebrow">Luxury residential enquiry</p>
             <h2>Request more information</h2>
             <p class="formfoot">This sample form sends a tagged demo inquiry to AgentFlow AI.</p>
-            <form data-demo-form data-kind="Casa Azure. A quieter kind of extraordinary."><label>Your name<input
+            <form data-demo-form data-package="Agent Starter" data-kind="Casa Azure. A quieter kind of extraordinary."><label>Your name<input
                         name="name" required></label><label>Email<input name="email" type="email"
-                        required></label><label>Phone<input name="phone"></label><label>Message<textarea name="message"
+                        required></label><label>Phone<input name="phone" type="tel" placeholder="Include country code" required></label><label>Country<input name="country" autocomplete="country-name" required></label><label>Message<textarea name="message"
                         required></textarea></label><label style="display:flex;gap:8px"><input name="consent"
                         type="checkbox" required style="width:auto">I consent to being contacted about this
                     enquiry.</label><button class="btn" type="submit">Send enquiry</button>
@@ -55,6 +56,18 @@
             <p class="formfoot">No actual appointment is booked.</p>
         </aside>
     </main>
+    <section class="package-showcase wrap">
+        <p class="eyebrow">Agent Starter · $400 setup · $125/month maintenance</p>
+        <h2>One polished listing, with the essentials ready to use.</h2>
+        <div class="deliverable-grid">
+            <article><span class="deliverable-count">01</span><h3>One landing page</h3><p>This fictional villa page demonstrates the single responsive listing page included in Starter.</p></article>
+            <article><span class="deliverable-count">05</span><h3>Social post drafts</h3><p>Five coordinated post concepts for launch week, property highlights, lifestyle, viewing invitations, and a final reminder.</p></article>
+            <article><span class="deliverable-count">05</span><h3>Property descriptions</h3><p>Five copy variations sized for listing portals, email, social captions, brochures, and short-form ads.</p></article>
+            <article><span class="deliverable-count">03</span><h3>Follow-up templates</h3><p>Reply templates for a new inquiry, a viewing request, and a post-viewing check-in.</p></article>
+        </div>
+        <div class="sample-copy"><p class="eyebrow">Sample listing copy</p><p>“A light-filled coastal retreat with generous entertaining space and a calm connection to the outdoors.”</p><small>Illustrative wording only. Verify property facts before publication.</small></div>
+        <a class="btn dark" href="/#contact">Ask about Agent Starter</a>
+    </section>
     <footer class="footer">
         <div class="wrap"><a href="/demos/">All demos</a> · <a href="/#contact">Contact</a></div>
     </footer>

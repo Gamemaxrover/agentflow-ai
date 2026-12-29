@@ -30,7 +30,7 @@ module.exports = async function handler(request, response) {
       detectedCountry: clean(input.detectedCountry, 100),
       timezone: clean(input.timezone, 100),
       setupPriceUsd: input.package?.startsWith('Market Authority') ? 1200 : input.package?.startsWith('Listing Growth') ? 800 : input.package?.startsWith('Agent Starter') ? 400 : 0,
-      maintenancePriceUsd: input.package?.startsWith('Market Authority') ? 300 : input.package?.startsWith('Listing Growth') ? 200 : input.package?.startsWith('Agent Starter') ? 100 : 0,
+      maintenancePriceUsd: input.package?.startsWith('Market Authority') ? 375 : input.package?.startsWith('Listing Growth') ? 250 : input.package?.startsWith('Agent Starter') ? 125 : 0,
       message: clean(input.message, 3000),
       consent: input.consent === true
     };
