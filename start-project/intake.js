@@ -1,4 +1,4 @@
-import { upload } from 'https://esm.sh/@vercel/blob@2.3.0/client';
+import { upload } from 'https://esm.sh/@vercel/blob@3.0.1/client';
 const form=document.getElementById('project-form'),status=document.getElementById('form-status'),summary=document.getElementById('package-summary'),filesInput=document.getElementById('project-files'),uploadList=document.getElementById('upload-list'),submit=document.getElementById('submit-project');
 const token=new URLSearchParams(location.search).get('token');let linkInfo=null;
 const checked=name=>[...form.querySelectorAll(`[name="${name}"]:checked`)].map(x=>x.value);

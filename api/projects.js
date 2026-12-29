@@ -1,5 +1,6 @@
 const crypto=require('crypto');
-const {sql,STATUSES,clean,isAdmin,json,ensureTables,findLink,tasksFor,notify}=require('./_projects');
+const {head}=require('@vercel/blob');
+const {sql,STATUSES,clean,isAdmin,json,ensureTables,findLink,tasksFor,notify,hashToken}=require('./_projects');
 module.exports=async(req,res)=>{
  if(!sql)return json(res,503,{error:'DATABASE_URL is not configured.'});
  try{
@@ -21,13 +22,40 @@ module.exports=async(req,res)=>{
    if(deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(deadline))return json(res,400,{error:'Invalid requested deadline.'});
    const id=crypto.randomUUID(),arr=(v,n=20)=>Array.isArray(v)?v.slice(0,n).map(x=>clean(x,120)).filter(Boolean):[];
    const project={id,property_title:title,client_name:name,client_email:email,package_name:link.package_name,property_city:clean(b.propertyCity,100),property_country:country,requested_deadline:deadline||null};
-   await sql`INSERT INTO projects(id,intake_link_id,client_name,client_email,client_phone,client_company,client_country,client_timezone,package_name,property_title,property_type,property_address,property_city,property_country,property_price,property_currency,bedrooms,bathrooms,area,property_description,property_features,requested_services,marketing_channels,reference_links,brand_style,requested_deadline,extra_notes,status,consent)
-   VALUES(${id},${link.id},${name},${email},${clean(b.clientPhone,40)},${clean(b.clientCompany,160)},${clean(b.clientCountry,100)},${clean(b.clientTimezone,100)},${link.package_name},${title},${type},${clean(b.propertyAddress,240)},${project.property_city},${country},${clean(b.propertyPrice,60)},${clean(b.propertyCurrency,8)},${clean(b.bedrooms,20)},${clean(b.bathrooms,20)},${clean(b.area,40)},${description},${JSON.stringify(arr(b.propertyFeatures,30))}::jsonb,${JSON.stringify(arr(b.requestedServices))}::jsonb,${JSON.stringify(arr(b.marketingChannels))}::jsonb,${clean(b.referenceLinks,1200)},${clean(b.brandStyle,500)},${deadline||null},${clean(b.extraNotes,3000)},'Submitted',TRUE)`;
-   const files=Array.isArray(b.uploadedFiles)?b.uploadedFiles.slice(0,15):[];
-   for(const f of files){const path=clean(f.pathname,500);if(!path.startsWith(`agentflow-projects/${link.id}/`))continue;await sql`INSERT INTO project_files(id,intake_link_id,project_id,pathname,original_name,content_type,size_bytes) VALUES(${crypto.randomUUID()},${link.id},${id},${path},${clean(f.originalName,220)},${clean(f.contentType,120)},${Math.max(0,Number(f.sizeBytes)||0)})`}
-   const tasks=tasksFor(link.package_name);for(let i=0;i<tasks.length;i++)await sql`INSERT INTO project_tasks(id,project_id,title,position) VALUES(${crypto.randomUUID()},${id},${tasks[i]},${i+1})`;
-   await sql`UPDATE project_intake_links SET submitted_at=NOW() WHERE id=${link.id}`;
-    const notifications=await notify(project);return json(res,201,{ok:true,projectId:id,status:'Submitted',notifications});
+  if(b.uploadedFiles!==undefined&&!Array.isArray(b.uploadedFiles))return json(res,400,{error:'Invalid uploaded files.'});
+  const uploads=b.uploadedFiles||[];
+  if(uploads.length>15)return json(res,400,{error:'A maximum of 15 files can be submitted.'});
+  if(uploads.length&&!process.env.BLOB_READ_WRITE_TOKEN)return json(res,503,{error:'File storage is not configured.'});
+  const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/avif','application/pdf','video/mp4','video/quicktime','video/webm']);
+  const files=[],seenPaths=new Set();let totalSize=0;
+  for(const upload of uploads){
+   const pathname=typeof upload?.pathname==='string'?upload.pathname:'';
+   if(!pathname.startsWith(`agentflow-projects/${link.id}/`)||pathname.length>500||seenPaths.has(pathname))return json(res,400,{error:'An uploaded file is invalid.'});
+   seenPaths.add(pathname);
+   let metadata;
+   try{metadata=await head(pathname)}catch(e){console.error('Unable to verify uploaded Blob:',e.message);return json(res,400,{error:'One or more uploaded files could not be verified.'})}
+   if(!metadata||metadata.pathname!==pathname||!allowedTypes.has(String(metadata.contentType).toLowerCase())||!Number.isSafeInteger(metadata.size)||metadata.size<0||metadata.size>50*1024*1024)return json(res,400,{error:'An uploaded file has invalid stored metadata.'});
+   totalSize+=metadata.size;
+   if(totalSize>500*1024*1024)return json(res,400,{error:'The total uploaded file size cannot exceed 500 MB.'});
+   files.push({id:crypto.randomUUID(),pathname:metadata.pathname,originalName:clean(upload.originalName,220)||'uploaded-file',contentType:metadata.contentType,sizeBytes:metadata.size});
+  }
+   const tasks=tasksFor(link.package_name).map((title,index)=>({id:crypto.randomUUID(),title,position:index+1}));
+   const results=await sql.transaction(tx=>[
+    tx`WITH claimed_link AS (
+     UPDATE project_intake_links SET submitted_at=NOW()
+     WHERE id=${link.id} AND token_hash=${hashToken(b.token)} AND expires_at>NOW() AND submitted_at IS NULL
+     RETURNING id
+    )
+    INSERT INTO projects(id,intake_link_id,client_name,client_email,client_phone,client_company,client_country,client_timezone,package_name,property_title,property_type,property_address,property_city,property_country,property_price,property_currency,bedrooms,bathrooms,area,property_description,property_features,requested_services,marketing_channels,reference_links,brand_style,requested_deadline,extra_notes,status,consent)
+    SELECT ${id},claimed_link.id,${name},${email},${clean(b.clientPhone,40)},${clean(b.clientCompany,160)},${clean(b.clientCountry,100)},${clean(b.clientTimezone,100)},${link.package_name},${title},${type},${clean(b.propertyAddress,240)},${project.property_city},${country},${clean(b.propertyPrice,60)},${clean(b.propertyCurrency,8)},${clean(b.bedrooms,20)},${clean(b.bathrooms,20)},${clean(b.area,40)},${description},${JSON.stringify(arr(b.propertyFeatures,30))}::jsonb,${JSON.stringify(arr(b.requestedServices))}::jsonb,${JSON.stringify(arr(b.marketingChannels))}::jsonb,${clean(b.referenceLinks,1200)},${clean(b.brandStyle,500)},${deadline||null},${clean(b.extraNotes,3000)},'Submitted',TRUE
+    FROM claimed_link RETURNING id`,
+    ...tasks.map(task=>tx`INSERT INTO project_tasks(id,project_id,title,position)
+     SELECT ${task.id},${id},${task.title},${task.position} WHERE EXISTS(SELECT 1 FROM projects WHERE id=${id})`),
+    ...files.map(file=>tx`INSERT INTO project_files(id,intake_link_id,project_id,pathname,original_name,content_type,size_bytes)
+     SELECT ${file.id},${link.id},${id},${file.pathname},${file.originalName},${file.contentType},${file.sizeBytes} WHERE EXISTS(SELECT 1 FROM projects WHERE id=${id})`)
+   ]);
+   if(!results[0].length)return json(res,410,{error:'This link is invalid, expired or already submitted.'});
+   const notifications=await notify(project);return json(res,201,{ok:true,projectId:id,status:'Submitted',notifications});
   }
   if(req.method==='PATCH'){
    if(!isAdmin(req))return json(res,401,{error:'Admin authentication required.'});
