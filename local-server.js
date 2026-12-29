@@ -1,5 +1,14 @@
 require('dotenv').config();
 
+const app = require('./index');
+
+const port = Number(process.env.PORT || 3000);
+
+app.listen(port, '0.0.0.0', () => {
+  console.log(`AgentFlow AI running at http://localhost:${port}`);
+});
+
+/*
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -235,3 +244,4 @@ initializeDatabase()
       console.log(`AgentFlow AI running at http://localhost:${port} without a ready database`);
     });
   });
+*/

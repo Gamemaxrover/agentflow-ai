@@ -5,7 +5,7 @@
   "main": "index.js",
   "description": "AgentFlow AI real estate marketing website",
   "scripts": {
-    "build": "mkdir -p public/demos && cp index.html styles.css script.js public/ && cp -R demos/. public/demos/",
+    "build": "mkdir -p public/demos public/start-project public/admin && cp index.html styles.css script.js public/ && cp -R demos/. public/demos/ && cp -R start-project/. public/start-project/ && cp -R admin/. public/admin/",
     "start": "node local-server.js",
     "dev": "node local-server.js",
     "vercel:dev": "vercel dev",
@@ -18,10 +18,13 @@
     "@neon/config": "^1.20.0",
     "@neon/env": "^2.2.1",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^3.0.1",
+    "archiver": "^8.0.0",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "nodemailer": "^11.4.1"
   },
   "devDependencies": {
-    "vercel": "^69.10.0"
+    "vercel": "^65.2.0"
   }
 }

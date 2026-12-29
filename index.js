@@ -3,12 +3,24 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const { neon } = require('@neondatabase/serverless');
+const { sendGmail } = require('./mailer');
+const projectLinksHandler = require('./api/project-links');
+const projectsHandler = require('./api/projects');
+const projectUploadHandler = require('./api/project-upload');
+const projectFileHandler = require('./api/project-file');
+const projectDownloadHandler = require('./api/project-download');
 
 const app = express();
 const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
 
 app.use(express.json({ limit: '20kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+app.all('/api/project-links', (request, response) => projectLinksHandler(request, response));
+app.all('/api/projects', (request, response) => projectsHandler(request, response));
+app.all('/api/project-upload', (request, response) => projectUploadHandler(request, response));
+app.all('/api/project-file', (request, response) => projectFileHandler(request, response));
+app.all('/api/project-download', (request, response) => projectDownloadHandler(request, response));
 
 function clean(value, limit) {
   return String(value || '').trim().replace(/[\r\n]+/g, ' ').slice(0, limit);
@@ -82,92 +94,52 @@ async function sendToTelegram(inquiry) {
 }
 
 async function sendInquiryEmail(inquiry) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const recipient = process.env.AGENT_NOTIFICATION_EMAIL;
-  const sender = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !recipient || !sender) return { configured: false };
-
-  try {
-    const emailResponse = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        from: sender,
-        to: [recipient],
-        reply_to: inquiry.email,
-        subject: `New inquiry from ${inquiry.name}`,
-        text: [
-          'New client inquiry received',
-          '',
-          `Name: ${inquiry.name}`,
-          `Email: ${inquiry.email}`,
-          `Phone: ${inquiry.phone}`,
-          `Location: ${inquiry.city || 'Not provided'}, ${inquiry.country}`,
-          `Package: ${inquiry.package}`,
-          `Setup estimate: ${inquiry.setupPriceUsd} USD`,
-          `Monthly maintenance: ${inquiry.maintenancePriceUsd} USD/month`,
-          `Preferred language: ${inquiry.preferredLanguage || inquiry.language}`,
-          '',
-          'Message:',
-          inquiry.message,
-          '',
-          `Consent to data collection: ${inquiry.consent}`,
-          `Submitted: ${inquiry.createdAt}`,
-          `Inquiry ID: ${inquiry.id}`
-        ].join('\n')
-      })
-    });
-    if (!emailResponse.ok) {
-      return { configured: true, delivered: false, status: emailResponse.status };
-    }
-    return { configured: true, delivered: true };
-  } catch (error) {
-    return { configured: true, delivered: false, error: error.message };
-  }
+  const recipient = process.env.AGENT_NOTIFICATION_EMAIL || process.env.GMAIL_USER;
+  return sendGmail({
+    to: recipient,
+    replyTo: inquiry.email,
+    subject: `New inquiry from ${inquiry.name}`,
+    text: [
+      'New client inquiry received',
+      '',
+      `Name: ${inquiry.name}`,
+      `Email: ${inquiry.email}`,
+      `Phone: ${inquiry.phone}`,
+      `Location: ${inquiry.city || 'Not provided'}, ${inquiry.country}`,
+      `Package: ${inquiry.package}`,
+      `Setup estimate: ${inquiry.setupPriceUsd} USD`,
+      `Monthly maintenance: ${inquiry.maintenancePriceUsd} USD/month`,
+      `Preferred language: ${inquiry.preferredLanguage || inquiry.language}`,
+      '',
+      'Message:',
+      inquiry.message,
+      '',
+      `Consent to data collection: ${inquiry.consent}`,
+      `Submitted: ${inquiry.createdAt}`,
+      `Inquiry ID: ${inquiry.id}`
+    ].join('\n')
+  });
 }
 
 async function sendCustomerAcknowledgement(inquiry) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const recipient = process.env.AGENT_NOTIFICATION_EMAIL;
-  const sender = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !recipient || !sender) return { configured: false };
-
-  try {
-    const emailResponse = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        from: sender,
-        to: [inquiry.email],
-        reply_to: recipient,
-        subject: `Thanks for reaching out, ${inquiry.name}`,
-        text: [
-          `Hi ${inquiry.name},`,
-          '',
-          `Thanks for getting in touch with us about ${inquiry.package}. We're glad you reached out.`,
-          '',
-          'Would you like us to prepare a free sample so you can see how our services could support your real estate marketing?',
-          '',
-          'Just reply to this email and let us know. Our team will follow up with you personally.',
-          '',
-          'Best,',
-          'AgentFlow AI'
-        ].join('\n')
-      })
-    });
-    if (!emailResponse.ok) {
-      return { configured: true, delivered: false, status: emailResponse.status };
-    }
-    return { configured: true, delivered: true };
-  } catch (error) {
-    return { configured: true, delivered: false, error: error.message };
-  }
+  const recipient = process.env.AGENT_NOTIFICATION_EMAIL || process.env.GMAIL_USER;
+  return sendGmail({
+    to: inquiry.email,
+    replyTo: recipient,
+    subject: `Thanks for reaching out, ${inquiry.name}`,
+    text: [
+      `Hi ${inquiry.name},`,
+      '',
+      `Thanks for getting in touch with us about ${inquiry.package}. We're glad you reached out.`,
+      '',
+      'Would you like us to prepare a free sample so you can see how our services could support your real estate marketing?',
+      '',
+      'Just reply to this email and let us know. Our team will follow up with you personally.',
+      '',
+      'Best,',
+      'AgentFlow AI'
+    ].join('\n')
+  });
 }
 
 app.post('/api/inquiries', async (request, response) => {

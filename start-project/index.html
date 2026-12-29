@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Start your project | AgentFlow AI</title><link rel="stylesheet" href="/start-project/intake.css"></head><body>
+<header><a href="/" class="brand">AGENTFLOW <span>AI</span></a><span class="secure">Private project intake</span></header>
+<main><section class="intro"><p class="eyebrow">Client onboarding</p><h1>Let's prepare your property project.</h1><p>Share your property details, goals and materials. Our team will review your brief and confirm the production schedule.</p><div id="package-summary" class="package-summary">Checking your secure project link…</div></section>
+<form id="project-form" hidden>
+<section class="form-section"><p class="step">01 · Contact</p><h2>Who are we working with?</h2><div class="two">
+<label>Full name *<input name="clientName" required autocomplete="name"></label><label>Business email *<input name="clientEmail" type="email" required autocomplete="email"></label>
+<label>Phone number<input name="clientPhone" type="tel" autocomplete="tel"></label><label>Brokerage / company<input name="clientCompany" autocomplete="organization"></label>
+<label>Country *<input name="clientCountry" required autocomplete="country-name"></label><label>Timezone<input name="clientTimezone" placeholder="e.g. America/Toronto"></label></div></section>
+<section class="form-section"><p class="step">02 · Property information</p><h2>Tell us about the listing.</h2><div class="two">
+<label>Property / campaign title *<input name="propertyTitle" required placeholder="e.g. The Northline Penthouse"></label>
+<label>Property type *<select name="propertyType" required><option value="">Choose type</option><option>House / Villa</option><option>Apartment / Condo</option><option>Land</option><option>Commercial / Office</option><option>Retail / Industrial</option><option>Development / Multiple properties</option><option>Other</option></select></label>
+<label>Street address<input name="propertyAddress"></label><label>City / region<input name="propertyCity"></label>
+<label>Property country *<input name="propertyCountry" required></label><label>Asking price<input name="propertyPrice" placeholder="e.g. 850,000"></label>
+<label>Currency<input name="propertyCurrency" placeholder="e.g. CAD, USD, EUR"></label><label>Bedrooms<input name="bedrooms"></label>
+<label>Bathrooms<input name="bathrooms"></label><label>Area / size<input name="area" placeholder="e.g. 2,100 sq ft"></label></div>
+<label>Property description *<textarea name="propertyDescription" required rows="5" placeholder="Describe the property, its strongest selling points and details buyers should know."></textarea></label>
+<label>Key features (one per line)<textarea name="propertyFeatures" rows="3" placeholder="Ocean view&#10;Private garden&#10;Renovated kitchen"></textarea></label></section>
+<section class="form-section"><p class="step">03 · Project requirements</p><h2>What should we create?</h2><p class="hint">Your package defines the included scope. These choices help us understand priorities and any additional requests.</p>
+<div class="checks">
+<label><input type="checkbox" name="requestedServices" value="Property landing page"> Property landing page</label><label><input type="checkbox" name="requestedServices" value="Social media content"> Social media content</label>
+<label><input type="checkbox" name="requestedServices" value="Property descriptions"> Property descriptions</label><label><input type="checkbox" name="requestedServices" value="Lead capture form"> Lead capture form</label>
+<label><input type="checkbox" name="requestedServices" value="Lead tracker"> Lead tracker</label><label><input type="checkbox" name="requestedServices" value="Email follow-up templates"> Email follow-up templates</label>
+<label><input type="checkbox" name="requestedServices" value="Lead routing and automation"> Lead routing and automation</label><label><input type="checkbox" name="requestedServices" value="Campaign reporting"> Campaign reporting</label></div>
+<p class="hint">Where will you publish?</p><div class="checks">
+<label><input type="checkbox" name="marketingChannels" value="Instagram"> Instagram</label><label><input type="checkbox" name="marketingChannels" value="Facebook"> Facebook</label>
+<label><input type="checkbox" name="marketingChannels" value="TikTok"> TikTok</label><label><input type="checkbox" name="marketingChannels" value="LinkedIn"> LinkedIn</label>
+<label><input type="checkbox" name="marketingChannels" value="Website"> Website</label><label><input type="checkbox" name="marketingChannels" value="Email"> Email</label></div>
+<label>Brand style / tone<input name="brandStyle" placeholder="e.g. premium, modern, warm, family-friendly"></label></section>
+<section class="form-section"><p class="step">04 · Files and references</p><h2>Share your materials.</h2><p class="hint">Upload photos, logos, floor plans, brochures and approved documents. Files are stored in a private Vercel Blob store. Maximum 50 MB per file; up to 15 files (500 MB total).</p>
+<label class="upload">Choose files<input id="project-files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,application/pdf,video/mp4,video/quicktime,video/webm"></label><ul id="upload-list" class="upload-list"></ul>
+<label>Large video / Drive / Dropbox links<textarea name="referenceLinks" rows="3" placeholder="Paste links and grant AgentFlow permission to view them."></textarea></label></section>
+<section class="form-section"><p class="step">05 · Deadline and final notes</p><h2>When would you like to launch?</h2><div class="two">
+<label>Requested delivery date<input name="requestedDeadline" type="date" id="requested-date"></label>
+<label>Preferred timezone<input name="clientTimezone2" placeholder="e.g. America/Toronto"></label></div>
+<label>Additional instructions<textarea name="extraNotes" rows="4" placeholder="Target audience, compliance notes, special instructions or anything else."></textarea></label>
+<label class="consent"><input type="checkbox" name="consent" required><span>I confirm that I am authorised to share these property details and files, and I consent to AgentFlow AI using them to prepare and deliver the agreed project. *</span></label>
+<button id="submit-project" class="primary" type="submit">Submit project brief</button><p id="form-status" role="status" aria-live="polite"></p>
+<p class="hint">Your requested deadline is not confirmed until our team reviews the scope and materials.</p></section></form>
+<section id="success" class="success" hidden><p class="eyebrow">Brief received</p><h2>Thank you. Your project is in our review queue.</h2><p>We will check your information and materials, then confirm the scope and delivery date by email.</p><p id="project-reference"></p><a class="primary" href="/">Return to AgentFlow AI</a></section></main><footer>AgentFlow AI · Secure client onboarding</footer><script type="module" src="/start-project/intake.js"></script></body></html>
